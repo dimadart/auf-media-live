@@ -44,10 +44,7 @@ jobs:
           echo 'publish=yes' >> "$GITHUB_OUTPUT"
       - name: Assemble static files
         if: steps.event.outputs.publish == 'yes'
-        run: |
-          mkdir public
-          git archive HEAD index.html 404.html robots.txt bimi assets | tar -xf - -C public
-          python3 .github/export-event.py "$RUNNER_TEMP/event" public/ny27
+        run: python3 .github/export-event.py "$RUNNER_TEMP/event" public
       # Enable dual publishing during migration. Switch to cloudflare after DNS verification.
       - name: Publish to Cloudflare Pages
         if: steps.event.outputs.publish == 'yes' && (vars.AUF_HOSTING == 'dual' || vars.AUF_HOSTING == 'cloudflare')
