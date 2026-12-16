@@ -1,0 +1,159 @@
+@font-face {
+  font-family: Unbounded;
+  src: url(unbounded-latin.woff2) format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Unbounded;
+  src: url(/ny27/fonts/unbounded.woff2) format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Caveat;
+  src: url(/ny27/fonts/caveat.woff2) format('woff2');
+  font-display: swap;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  position: relative;
+  isolation: isolate;
+  background: url(brooklyn-night.jpg) center top / cover no-repeat #0a0b10;
+  color: #fff4e3;
+  font: 20px/1.35 Arial, sans-serif;
+}
+.city, body::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -2;
+}
+.city { object-fit: cover; object-position: center top }
+body::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #05060ac9, #05060a99 32%, #05060a29 51%, #05060a88 75%);
+}
+main {
+  width: min(89%, 1350px);
+  margin: auto;
+  min-height: 100svh;
+  padding: 6vh 0;
+  display: grid;
+  grid-template-columns: 46% 47%;
+  justify-content: space-between;
+  align-content: space-between;
+  align-items: center;
+  row-gap: clamp(44px, 8vh, 120px);
+  container-type: inline-size;
+}
+h1 {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font: 900 9.2cqw/1 Unbounded, sans-serif;
+  letter-spacing: -.046em;
+  white-space: nowrap;
+}
+section, h2 { text-shadow: 0 2px 8px #000, 0 0 24px #000 }
+h1 img { filter: invert(1) sepia(.15); width: 14%; height: auto }
+h1 span {
+  font-size: .48em;
+  background: #ff699b; color: #110c0d;
+  padding: .16em .25em .23em .2em;
+  transform: rotate(-8deg);
+}
+p { margin: 0; text-wrap: pretty; font-size: clamp(19px, 2.1cqw, 30px); letter-spacing: -.035em }
+.intro {
+  font: 900 3.9cqw/1.1 Unbounded, sans-serif;
+  letter-spacing: -.02em;
+  margin-bottom: .45em;
+}
+form { margin-top: clamp(32px, 4cqw, 60px); font-size: clamp(16px, 1.55cqw, 21px); letter-spacing: -.02em }
+.signup { display: flex; background: #fff4e3; color: #110c0d; text-shadow: none; border: 2px solid #fff4e3; margin-top: 12px }
+input, button {
+  border: none;
+  border-radius: 0;
+  font: inherit;
+  padding: .9em;
+  color: inherit;
+}
+input { min-width: 0; flex: 1; background: transparent }
+input::placeholder { color: #665e56 }
+button { font-weight: bold; background: #110c0d; color: #fff4e3; cursor: pointer }
+button:hover, button:focus-visible { background: #ff699b; color: #110c0d }
+button:disabled { cursor: wait }
+:focus-visible { outline: 3px solid #ff699b; outline-offset: 3px }
+[role=status]:not(:empty) { margin-top: 12px; font-weight: bold }
+[hidden] { display: none }
+aside { transform: rotate(2deg) }
+h2 {
+  font: 400 3.6cqw/1.15 Caveat, cursive;
+  text-align: center;
+  transform: rotate(-5deg);
+  margin: 0 0 .48em;
+}
+a { display: block; background: #110c0d; text-decoration: none; color: #fff4e3 }
+a img { display: block; width: 100%; height: auto }
+a span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: clamp(17px, 1.7cqw, 24px);
+  padding: .75em 5%;
+  color: #ff89ae;
+}
+time { font: bold .8em monospace; color: #fff4e3 }
+@media (prefers-reduced-motion: no-preference) {
+  a { transition: transform .22s ease }
+  a:hover, a:focus-visible { transform: rotate(-2deg) translateY(-4px) }
+}
+@media (max-width: 760px) {
+  body {
+    background: url(brooklyn-night.jpg) center top / auto 60% no-repeat #0a0b10;
+  }
+  .city { height: 60% }
+  body::before { background: linear-gradient(#07080d99, #07080d15 23%, #0a0b10ef 46%, #0a0b10 60%) }
+  section { margin-top: 35cqw }
+  main { grid-template-columns: 100%; width: min(89%, 520px); padding: 40px 0 52px; row-gap: 42px }
+  h1 { position: relative; font-size: 11.2cqw }
+  h1 img { width: 19% }
+  h1 span { position: absolute; right: 0; top: 89%; font-size: .57em }
+  .intro { font-size: 8.4cqw }
+  form { margin-top: 26px }
+  input, button { padding: 15px 11px }
+  h2 { font-size: 7.6cqw }
+}
+
+.motion {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  z-index: 1;
+}
+.motion::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 14px;
+  margin: auto;
+  border-inline: 3px solid;
+}
+.motion.paused::before {
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-right: 0;
+  border-left: 12px solid currentColor;
+}

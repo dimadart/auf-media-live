@@ -1,0 +1,65 @@
+name: AUF public site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
+permissions: {}
+concurrency:
+  group: auf-live
+  cancel-in-progress: false
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.event.outputs.publish }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Read approved branch
+        id: event
+        env:
+          EVENT_KEY: ${{ secrets.NY27_READ_KEY }}
+        run: |
+          set -eu
+          umask 077
+          key="$RUNNER_TEMP/event-key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$EVENT_KEY" > "$key"
+          unset EVENT_KEY
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+          source_repo=git@github.com:dimadart/auf-ny27.git
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            current=$(curl --max-time 12 -fsS https://auf.media/ny27/revision.txt || true)
+            latest=$(git ls-remote --exit-code "$source_repo" refs/heads/main | cut -f1)
+            if [ "$current" = "$latest" ]; then exit 0; fi
+          fi
+          git clone --no-checkout --single-branch --depth 1 --branch main "$source_repo" "$RUNNER_TEMP/event"
+          echo 'publish=yes' >> "$GITHUB_OUTPUT"
+      - name: Assemble static files
+        if: steps.event.outputs.publish == 'yes'
+        run: |
+          mkdir public
+          git archive HEAD index.html 404.html robots.txt bimi assets | tar -xf - -C public
+          python3 .github/export-event.py "$RUNNER_TEMP/event" public/ny27
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: steps.event.outputs.publish == 'yes'
+        with:
+          path: public
+  publish:
+    needs: assemble
+    if: needs.assemble.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
