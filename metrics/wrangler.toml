@@ -1,0 +1,10 @@
+name = "auf-site-metrics"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "auf.media/api/site-events", zone_name = "auf.media" }]
+[[d1_databases]]
+binding = "DB"
+database_name = "auf-site-metrics"
+database_id = "50438089-ab91-4489-9545-35d3cbdbd9a5"

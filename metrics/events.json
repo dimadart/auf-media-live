@@ -1,0 +1,9 @@
+{
+ "Просмотры":{"view":"Открытия страниц","first":"Первые открытия страницы в рамках вкладки","phone":"Телефон","desktop":"Компьютер или планшет"},
+ "Источники открытий":{"direct":"Прямой или неизвестный","internal":"С сайта AUF","instagram":"Instagram","telegram":"Telegram","facebook":"Facebook","google":"Google","partiful":"Partiful","other":"Другие сайты"},
+ "Действия":{"signup":"Успешные подписки","checkout_view":"Открытия NY27 с нажатием на оплату"},
+ "Клики":{"invite":"К вечеринке","submit":"Жду письмо","home":"Логотип AUF","header_tickets":"Билеты в шапке","hero":"Купить билет с обложки","buy":"Купить в списке цен","ticket_icon":"Билет в строке «Вход»","tg_header":"Telegram в шапке","tg_footer":"Telegram в контактах","rsvp":"Partiful в билетах","partiful_header":"Partiful в шапке","caviar":"Бутерброд","toast":"Бокалы","disco":"Голубь","play":"Смотреть видео","dress_prev":"Образы ←","dress_next":"Образы →","photos_prev":"Фото ←","photos_next":"Фото →","map_prev":"План ←","map_next":"План →","motion":"Видео на главной"},
+ "Клики по плану":{"door":"Вход","wc-up":"WC наверху","bar-up":"Верхний бар","floor":"Главный танцпол","stage":"Сцена","wc-down":"WC внизу","lounge":"Лаунж","hall":"Коридор","bar-down":"Нижний бар","floor-down":"Нижний танцпол"},
+ "Клики по меню":{"nav_top":"Начало","nav_program":"Программа","nav_map":"Где что","nav_dress":"Дресс-код","nav_tickets":"Билеты","nav_photos":"Фото","nav_solo":"Контакты"},
+ "Просмотр разделов":{"seen_program":"Программа","seen_map":"Карта","seen_dress":"Дресс-код","seen_tickets":"Билеты","seen_photos":"Фото","seen_solo":"Контакты"}
+}

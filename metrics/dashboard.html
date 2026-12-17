@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AUF · Статистика</title>
+<style>
+*{box-sizing:border-box}body{margin:32px auto;padding:0 5%;max-width:1140px;background:#100d0e;color:#fff4e3;font:16px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(30px,5vw,60px);letter-spacing:-.05em;line-height:1;margin:16px 0}
+header,section{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+small,p{color:#cabeb8}select,button{color:inherit;background:#241d1f;border:1px solid #68575b;padding:10px;font:inherit;border-radius:6px}
+button{cursor:pointer}button:hover{border-color:#ff4639}section{margin-top:26px}
+article{flex:1 1 180px;padding:16px;background:#241d1f;border-radius:8px}strong{display:block;font-size:36px;line-height:1.3}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 36px}h2{font-size:21px;margin:30px 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #44383a}
+b{color:#ff796b}#days{display:flex;align-items:end;gap:5px;height:120px;border-bottom:1px solid #68575b}#days span{flex:1;text-align:center;font-size:12px}
+i{display:block;background:#ff4639;margin:3px auto 0;max-width:80px}#range{display:flex;justify-content:space-between}
+</style>
+<header><h1>AUF / Статистика</h1><small>AS_OF · Нью-Йорк</small></header>
+<header><select aria-label="Период" id="period"><option value="1">Сегодня</option><option value="-1">Вчера</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="0">Всё время</option></select>
+<select id="page" aria-label="Страница"><option value="">Весь сайт</option><option value="ny27">Новогодняя ночь</option><option value="home">Главная</option></select>
+</header>
+<section id="stats"></section>
+<h2>Просмотры по дням</h2><div id="days"></div><small id="range"></small>
+<main></main>
+<p>Каждая загрузка страницы считается отдельно. Просмотр раздела и переход к оплате учитываются один раз на загрузку. Клики считаются с повторами. Переход к оплате не подтверждает покупку.</p>
+<p>Отчёт обновляется при запуске AUF Stats.command. Данные собираются с 17 декабря 2026 года по времени Нью-Йорка. Первый день неполный.</p>
+<script>
+const {groups,rows}=/*DATA*/;
+const today='AS_OF'.slice(0,10);
+const past=n=>new Date(Date.parse(today)-n*86400000).toISOString().slice(0,10);
+const el=id=>document.getElementById(id);
+function render(){
+ const n=Number(el('period').value), page=el('page').value;
+ const from=n?past(n<0?1:n-1):rows.at(-1)?.day||today, to=n<0?past(1):today;
+ const counts={},daily={};
+ for(const r of rows){
+  if(r.day<from||r.day>to||(page&&r.page!==page))continue;
+  counts[r.event]=(counts[r.event]||0)+r.total;
+  if(r.event==='view')daily[r.day]=(daily[r.day]||0)+r.total;
+ }
+ const clicks=Object.entries(groups).filter(([name])=>name.startsWith('Клики')).flatMap(([,keys])=>Object.keys(keys)).reduce((v,k)=>v+(counts[k]||0),0);
+ const cards={'Просмотры':counts.view,'Все клики':clicks};
+ if(page!=='home'){cards['Дошли до билетов']=counts.seen_tickets;cards['Нажали на оплату']=counts.checkout_view}
+ if(page!=='ny27')cards['Подписки']=counts.signup;
+ el('stats').innerHTML=Object.entries(cards).map(([key,v])=>'<article>'+key+'<strong>'+(v||0)+'</strong></article>').join('');
+ const dates=[];for(let d=Date.parse(from);d<=Date.parse(to);d+=86400000)dates.push(new Date(d).toISOString().slice(0,10));
+ const peak=Math.max(1,...Object.values(daily));
+ el('days').innerHTML=dates.map(d=>'<span title="'+d+' · '+(daily[d]||0)+'">'+(dates.length<15?daily[d]||0:'')+'<i style="height:'+((daily[d]||0)*90/peak)+'px"></i></span>').join('');
+ el('range').innerHTML='<span>'+from+'</span><span>'+to+'</span>';
+ const home=['invite','submit','motion','signup'];
+ document.querySelector('main').innerHTML=Object.entries(groups).map(([name,keys],idx)=>{
+  const lines=Object.entries(keys).filter(([k])=>idx<2||!page||home.includes(k)===(page==='home')).sort(([a],[b])=>(counts[b]||0)-(counts[a]||0));
+  return lines.length?'<div><h2>'+name+'</h2>'+lines.map(([k,label])=>'<div class="row"><span>'+label+'</span><b>'+(counts[k]||0)+'</b></div>').join('')+'</div>':'';
+ }).join('');
+}
+document.addEventListener('change',render);render();
+</script></html>
